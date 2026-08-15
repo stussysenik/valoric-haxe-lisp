@@ -1,0 +1,104 @@
+{
+  "name": "valoric",
+  "displayName": "Valoric",
+  "description": "Valoric Lisp — RISC bytecode language for AI-generated code",
+  "version": "0.1.0",
+  "publisher": "valoric",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Programming Languages", "Linters"],
+  "keywords": ["lisp", "valoric", "risc", "bytecode", "ai"],
+  "activationEvents": ["onLanguage:valoric"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [{
+      "id": "valoric",
+      "aliases": ["Valoric", "valoric"],
+      "extensions": [".val", ".vrc", ".valoric"],
+      "configuration": "./language-configuration.json",
+      "icon": {
+        "light": "./icons/valoric-light.png",
+        "dark": "./icons/valoric-dark.png"
+      }
+    }],
+    "grammars": [{
+      "language": "valoric",
+      "scopeName": "source.valoric",
+      "path": "./syntaxes/valoric.tmLanguage.json"
+    }],
+    "commands": [
+      {
+        "command": "valoric.runFile",
+        "title": "Valoric: Run File",
+        "icon": "$(play)"
+      },
+      {
+        "command": "valoric.optimize",
+        "title": "Valoric: Show Optimized Bytecode"
+      },
+      {
+        "command": "valoric.repl",
+        "title": "Valoric: Start REPL"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "valoric.runFile",
+        "key": "ctrl+shift+r",
+        "mac": "cmd+shift+r",
+        "when": "editorLangId == valoric"
+      }
+    ],
+    "menus": {
+      "editor/title": [{
+        "command": "valoric.runFile",
+        "when": "editorLangId == valoric",
+        "group": "navigation"
+      }]
+    },
+    "configuration": {
+      "title": "Valoric",
+      "properties": {
+        "valoric.executablePath": {
+          "type": "string",
+          "default": "valoric",
+          "description": "Path to the Valoric interpreter"
+        },
+        "valoric.optimize": {
+          "type": "boolean",
+          "default": "true",
+          "description": "Enable bytecode optimizer"
+        },
+        "valoric.traceExecution": {
+          "type": "boolean",
+          "default": "false",
+          "description": "Trace bytecode execution"
+        },
+        "valoric.lsp.enabled": {
+          "type": "boolean",
+          "default": "true",
+          "description": "Enable Valoric language server"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.3.0"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/valoric-lang/valoric-haxe-lisp"
+  }
+}

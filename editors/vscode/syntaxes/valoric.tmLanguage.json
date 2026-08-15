@@ -1,0 +1,101 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/toml/master/tmlanguage.json",
+  "name": "Valoric",
+  "scopeName": "source.valoric",
+  "fileTypes": [".val", ".vrc", ".valoric"],
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#number" },
+    { "include": "#boolean" },
+    { "include": "#nil" },
+    { "include": "#keyword" },
+    { "include": "#special-form" },
+    { "include": "#builtin" },
+    { "include": "#function-call" },
+    { "include": "#symbol" },
+    { "include": "#quote" },
+    { "include": "#paren" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.semicolon.valoric",
+      "match": ";.*$"
+    },
+    "string": {
+      "name": "string.quoted.double.valoric",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.valoric",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "number": {
+      "patterns": [
+        {
+          "name": "constant.numeric.float.valoric",
+          "match": "-?\\d+\\.\\d+"
+        },
+        {
+          "name": "constant.numeric.integer.valoric",
+          "match": "-?\\d+"
+        }
+      ]
+    },
+    "boolean": {
+      "name": "constant.language.boolean.valoric",
+      "match": "\\b(true|false)\\b"
+    },
+    "nil": {
+      "name": "constant.language.nil.valoric",
+      "match": "\\bnil\\b"
+    },
+    "keyword": {
+      "name": "keyword.control.valoric",
+      "match": "\\b(if|let|lambda|def|set!|begin|while|and|or|not|quote|cons|car|cdr|list)\\b"
+    },
+    "special-form": {
+      "name": "keyword.other.special-form.valoric",
+      "match": "\\b(defmacro|defn|cond|case|do|loop|recur)\\b"
+    },
+    "builtin": {
+      "name": "support.function.builtin.valoric",
+      "match": "\\b(\\+|-|\\*|/|mod|=|<|>|<=|>=|cons|car|cdr|list|append|length|null\\?|list\\?|int\\?|float\\?|string\\?|bool\\?|fn\\?|type-of|str-concat|str-length|sqrt|abs|min|max|bit-and|bit-or|bit-xor|bit-not|bit-shl|bit-shr|print|println|inspect|not|eq\\?|apply)\\b"
+    },
+    "function-call": {
+      "name": "meta.function-call.valoric",
+      "begin": "\\(",
+      "end": "\\)",
+      "patterns": [
+        {
+          "name": "entity.name.function.valoric",
+          "match": "(?<=\\()[a-zA-Z_+\\-*/<>=!?][a-zA-Z0-9_+\\-*/<>=!?]*"
+        },
+        { "include": "#comment" },
+        { "include": "#string" },
+        { "include": "#number" },
+        { "include": "#boolean" },
+        { "include": "#nil" },
+        { "include": "#keyword" },
+        { "include": "#builtin" },
+        { "include": "#symbol" },
+        { "include": "#quote" }
+      ]
+    },
+    "symbol": {
+      "name": "variable.other.valoric",
+      "match": "[a-zA-Z_+\\-*/<>=!?][a-zA-Z0-9_+\\-*/<>:!?]*"
+    },
+    "quote": {
+      "name": "keyword.operator.quote.valoric",
+      "match": "'"
+    },
+    "paren": {
+      "name": "meta.brace.round.valoric",
+      "match": "[()]"
+    }
+  }
+}
