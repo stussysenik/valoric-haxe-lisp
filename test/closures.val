@@ -1,0 +1,41 @@
+;; Closure demonstrations
+
+;; Counter with captured state
+(def make-counter
+  (lambda (start)
+    (lambda ()
+      (set! start (+ start 1))
+      start))))
+
+(def counter (make-counter 10))
+(counter)  ; => 11
+(counter)  ; => 12
+(counter)  ; => 13
+
+;; Map over a list
+(def my-map
+  (lambda (f lst)
+    (if (null? lst)
+        nil
+        (cons (f (car lst)) (my-map f (cdr lst))))))
+
+;; Filter a list
+(def my-filter
+  (lambda (pred lst)
+    (if (null? lst)
+        nil
+        (if (pred (car lst))
+            (cons (car lst) (my-filter pred (cdr lst)))
+            (my-filter pred (cdr lst))))))
+
+;; Compose two functions
+(def compose
+  (lambda (f g)
+    (lambda (x) (f (g x)))))
+
+;; Test
+(def inc (lambda (x) (+ x 1)))
+(def double (lambda (x) (* x 2)))
+(def inc-then-double (compose double inc))
+
+(inc-then-double 5)  ; => 12

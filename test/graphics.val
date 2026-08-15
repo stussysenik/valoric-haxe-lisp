@@ -1,0 +1,63 @@
+;; Valoric Graphics Memory Demo
+;; Shows how Valoric handles raw memory for framebuffer / pixel manipulation
+;;
+;; In a real implementation, MEM_LOAD/MEM_STORE would map to a framebuffer.
+;; Here we simulate a 16x4 "screen" in the VM memory region.
+
+(def SCREEN_WIDTH 16)
+(def SCREEN_HEIGHT 4)
+(def PIXEL_COUNT (* SCREEN_WIDTH SCREEN_HEIGHT))
+
+;; Clear the screen — fill memory region with 0
+(def clear-screen
+  (lambda (offset)
+    (if (>= offset PIXEL_COUNT)
+        nil
+        (begin
+          (mem-store offset 0)
+          (clear-screen (+ offset 1))))))
+
+;; Draw a pixel at (x, y) with color
+(def draw-pixel
+  (lambda (x y color)
+    (let ((offset (+ x (* y SCREEN_WIDTH))))
+      (mem-store offset color))))
+
+;; Draw a horizontal line
+(def draw-hline
+  (lambda (x y width color)
+    (if (= width 0)
+        nil
+        (begin
+          (draw-pixel x y color)
+          (draw-hline (+ x 1) y (- width 1) color)))))
+
+;; Draw a rectangle using bitwise color packing
+;; Color format: 0xRRGGBB packed into a single number
+(def draw-rect
+  (lambda (x y w h color)
+    (if (= h 0)
+        nil
+        (begin
+          (draw-hline x y w color)
+          (draw-rect x (+ y 1) w (- h 1) color)))))
+
+;; Pack RGB into a single number using bitwise ops
+(def pack-rgb
+  (lambda (r g b)
+    (bit-or (bit-shl r 16)
+            (bit-or (bit-shl g 8) b))))
+
+;; Demo: draw a border and a filled rectangle
+(clear-screen 0)
+
+;; White border (color = 0xFFFFFF = 16777215)
+(def white (pack-rgb 255 255 255))
+(draw-rect 0 0 SCREEN_HEIGHT SCREEN_WIDTH white)
+
+;; Red rectangle inside (color = 0xFF0000 = 16711680)
+(def red (pack-rgb 255 0 0))
+(draw-rect 2 2 8 12 red)
+
+(print "Graphics demo complete. Memory region 0-63 holds pixel data.")
+(print "Use (mem-read N) to inspect individual pixels.")
