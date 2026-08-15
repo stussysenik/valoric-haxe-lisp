@@ -1,0 +1,20 @@
+;; Arithmetic stress test — exercises constant folding
+(print "── Arithmetic ──")
+(+ 1 2)
+(- 100 37)
+(* 6 7)
+(/ 144 12)
+(mod 17 5)
+
+;; Nested
+(* (+ 1 2) (- 10 3))
+
+;; Let bindings
+(let ((x 10) (y 20) (z 5))
+  (+ x (* y z)))
+
+;; Comparison chain
+(def x 42)
+(if (> x 50) "big" "small")
+(if (< x 50) "small" "big")
+(if (= x 42) "exact" "wrong")

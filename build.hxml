@@ -1,0 +1,20 @@
+# Valoric build targets
+# Run: haxe build.hxml
+
+# --- JavaScript (quick dev/test) ---
+-js bin/valoric.js
+-cp src
+-main Main
+-D js-flatten
+--next
+
+# --- C++ (native speed, "fast as lisp for machine") ---
+-cpp bin/cpp
+-cp src
+-main Main
+--next
+
+# --- Interp (fastest compile for REPL) ---
+--interp
+-cp src
+-main Main

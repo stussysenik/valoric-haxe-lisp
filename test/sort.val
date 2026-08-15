@@ -1,0 +1,31 @@
+;; QuickSort — demonstrates recursion + list operations
+(def qsort
+  (lambda (lst)
+    (if (null? lst)
+        nil
+        (let ((pivot (car lst))
+              (rest  (cdr lst)))
+          (append
+            (qsort (filter-less rest pivot))
+            (cons pivot (qsort (filter-greater rest pivot))))))))
+
+(def filter-less
+  (lambda (lst pivot)
+    (if (null? lst)
+        nil
+        (if (< (car lst) pivot)
+            (cons (car lst) (filter-less (cdr lst) pivot))
+            (filter-less (cdr lst) pivot)))))
+
+(def filter-greater
+  (lambda (lst pivot)
+    (if (null? lst)
+        nil
+        (if (>= (car lst) pivot)
+            (cons (car lst) (filter-greater (cdr lst) pivot))
+            (filter-greater (cdr lst) pivot)))))
+
+;; Test
+(def data '(5 3 8 1 9 2 7 4 6))
+(print "Sorting:" data)
+(print "Result:" (qsort data))
