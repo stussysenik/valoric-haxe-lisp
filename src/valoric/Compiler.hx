@@ -23,7 +23,8 @@ class Compiler {
 		this.constantMap = new Map();
 		this.macros = new Map();
 		this.globals = new Map();
-		this.nextGlobal = 0;
+		// Reserve first N globals for builtins (indices 0..N-1)
+		this.nextGlobal = Builtins.names.length;
 	}
 
 	// ─── Constant pool ──────────────────────────────────────────

@@ -22,27 +22,23 @@ class Builtins {
 		"sqrt", "abs", "min", "max",
 		"bit-and", "bit-or", "bit-xor", "bit-not", "bit-shl", "bit-shr",
 		"print", "println", "inspect",
-		"not", "eq?", "apply"
+		"not", "eq?", "apply",
+		"mem-read", "mem-store"
 	];
 
-	/** Map from name -> global index */
-	public static var indices: Map<String, Int> = initIndices();
-
-	static function initIndices(): Map<String, Int> {
-		var m = new Map<String, Int>();
-		for (i in 0...names.length) {
-			m.set(names[i], i);
-		}
-		return m;
-	}
-
-	/** True if the name is a builtin function. */
+		/** True if the name is a builtin function. */
 	public static function isBuiltin(name: String): Bool {
-		return indices.exists(name);
+		for (n in names) {
+			if (n == name) return true;
+		}
+		return false;
 	}
 
 	/** Get the global index for a builtin, or -1. */
 	public static function index(name: String): Int {
-		return indices.exists(name) ? indices.get(name) : -1;
+		for (i in 0...names.length) {
+			if (names[i] == name) return i;
+		}
+		return -1;
 	}
 }

@@ -250,6 +250,18 @@ class VM {
 			};
 			callFunction(fn, a);
 		});
+
+		// Memory region access (for graphics / MMIO)
+		register("mem-read", 1, (args) -> switch (args[0]) {
+			case VNum(n): memory[Std.int(n)];
+			default: throw "mem-read requires numeric address";
+		});
+		register("mem-store", 2, (args) -> switch ([args[0], args[1]]) {
+			case [VNum(addr), val]:
+				memory[Std.int(addr)] = val;
+				VVoid;
+			default: throw "mem-store requires numeric address + value";
+		});
 	}
 
 	function register(name: String, arity: Int, fn: (args: Array<Value>) -> Value): Void {
@@ -305,12 +317,21 @@ class VM {
 
 	public function runLoop(): Value {
 		var ops = code;
+		if (ops == null) throw "runLoop: code is null";
 		var len = ops.length;
+		if (trace) Sys.stderr().writeString("  [runLoop] len=$len, pc=$pc\n");
 
 		while (pc < len && running) {
+			if (ops == null) throw "ops is null at pc=$pc";
+			if (pc >= ops.length) throw "pc out of bounds: $pc >= ${ops.length}";
 			var op = ops[pc];
 			instrCount++;
-			if (trace) Sys.stdout().writeString('  [$pc] $op  stack=${stack.length}\n');
+			if (op == null) throw "op is null at pc=$pc, len=$len";
+			if (trace) {
+				var enumVal = Type.enumConstructor(op);
+				Sys.stdout().writeString('  [$pc] $op ($enumVal) stack=${stack.length}\n');
+			}
+
 
 			switch (op) {
 				// ── NOP / HALT ──
@@ -558,9 +579,9 @@ class VM {
 				var vcode = pop();
 				switch ([vcode, capturedList]) {
 					case [VCode(code), VList(captured)]:
-						push(VClosure(code, captured, code.name));
+						push(VClosure(code, captured, "closure"));
 					case [VCode(code), VNil]:
-						push(VClosure(code, [], code.name));
+						push(VClosure(code, [], "closure"));
 					default:
 						throw "MAKE_CLOSURE requires VCode + list";
 				}
@@ -826,6 +847,8 @@ class SubVM {
 	public function executeClosure(code: Code, captured: Array<Value>, args: Array<Value>): Value {
 		var savedStack = parent.stack;
 		var savedPC = parent.pc;
+		var savedCode = parent.code;
+		var savedConstants = parent.constants;
 
 		// Fresh frame for closure
 		parent.stack = [];
@@ -838,11 +861,26 @@ class SubVM {
 		parent.constants = code.constants;
 		parent.pc = 0;
 
+		if (parent.code == null) throw "Closure bytecode is null";
+		if (parent.code.length == 0) throw "Closure bytecode is empty";
+
+		if (parent.trace) {
+			Sys.stderr().writeString("  [closure] bytecode length=${parent.code.length}\n");
+			var first = parent.code[0];
+			Sys.stderr().writeString("  [closure] first op: $first (${Type.enumConstructor(first)})\n");
+		}
+
 		var result = parent.runLoop();
 
 		parent.stack = savedStack;
 		parent.pc = savedPC;
+		parent.code = savedCode;
+		parent.constants = savedConstants;
 
 		return result;
+	}
+
+	function log(msg: String) {
+		Sys.stderr().writeString('$msg\n');
 	}
 }
