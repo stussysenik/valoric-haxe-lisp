@@ -20,6 +20,7 @@ class ValueUtils {
 				var parts = items.map(toString);
 				'(${parts.join(" ")})';
 			case VSymbol(s): s;
+			case VCode(code): "#<code:${code.name}>";
 			case VClosure(code, _, _): "#<closure:${code.name}>";
 			case VNative(_, n, _): "#<native:${n}>";
 			case VVoid: "#<void>";
@@ -48,6 +49,7 @@ class ValueUtils {
 			case VPair(_, _): "pair";
 			case VList(_): "list";
 			case VSymbol(_): "symbol";
+			case VCode(_): "code";
 			case VClosure(_, _, _): "closure";
 			case VNative(_, _, _): "native";
 			case VVoid: "void";

@@ -553,6 +553,21 @@ class VM {
 					var result = callFunction(fn, args);
 					push(result);
 					pc++;
+					case MAKE_CLOSURE:
+				var capturedList = pop();
+				var vcode = pop();
+				switch ([vcode, capturedList]) {
+					case [VCode(code), VList(captured)]:
+						push(VClosure(code, captured, code.name));
+					case [VCode(code), VNil]:
+						push(VClosure(code, [], code.name));
+					default:
+						throw "MAKE_CLOSURE requires VCode + list";
+				}
+				pc++;
+
+				// ── Memory ──
+				pc++;
 
 				// ── Memory ──
 				case MEM_LOAD(offset):

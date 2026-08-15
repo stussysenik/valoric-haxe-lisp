@@ -52,27 +52,46 @@ class Compiler {
 	public function compileProgram(exprs: Array<Expr>): Code {
 		var ops = [];
 
-		// Filter out macro definitions and count real expressions
-		var realExprs = [];
+		// Pass 0: collect macro definitions
 		for (e in exprs) {
 			switch (e) {
 				case EList([EAtom(AIdent("defmacro")), EAtom(AIdent(name)), params, body]):
 					macros.set(name, EList([EAtom(AIdent("lambda")), params, body]));
 				default:
-					realExprs.push(e);
 			}
 		}
 
-		// Compile each expression, dropping intermediate results
-		for (i in 0...realExprs.length) {
-			compileExpr(realExprs[i], ops, [], 0);
-			if (i < realExprs.length - 1) {
-				ops.push(DROP);
+		// Pass 1: register all top-level defs in globals map
+		// (so lambdas can reference globals defined later in the file)
+		for (e in exprs) {
+			switch (e) {
+				case EList([EAtom(AIdent("def")), EAtom(AIdent(name)), _]):
+					globalIndex(name);
+				default:
 			}
+		}
+
+		// Pass 2: compile each expression, dropping intermediate results
+		var compiledCount = 0;
+		var nonMacroCount = 0;
+		for (e in exprs) {
+			switch (e) {
+				case EList([EAtom(AIdent("defmacro")), _, _, _]):
+				default: nonMacroCount++;
+			}
+		}
+		for (e in exprs) {
+			switch (e) {
+				case EList([EAtom(AIdent("defmacro")), _, _, _]):
+					continue;
+				default:
+			}
+			compileExpr(e, ops, [], 0);
+			compiledCount++;
+			if (compiledCount < nonMacroCount) ops.push(DROP);
 		}
 
 		ops.push(HALT);
-		ops = finalOps;
 
 		return new Code("main", [], 0, ops, constants, 64);
 	}
@@ -301,7 +320,7 @@ class Compiler {
 	}
 
 	function compileLambda(args: Array<Expr>, ops: Array<Op>, locals: Array<String>, depth: Int): Void {
-		// (lambda (params...) body)
+		// (params... body1 body2 ...)
 		if (args.length < 2) throw "lambda requires params and body";
 
 		var params = switch (args[0]) {
@@ -312,20 +331,23 @@ class Compiler {
 			default: throw "lambda params must be a list";
 		};
 
+		// Build body expressions list
+		var bodyExprs = args.slice(1);
+
 		// Compile body as a sub-code
-		var sub = compileSubCode("lambda", params, args[1]);
-		var codeIdx = addConstant(VClosure(sub, [], "lambda"));
+		var sub = compileSubCodeMulti("lambda", params, bodyExprs);
+		var codeIdx = addConstant(VCode(sub));
 		ops.push(PUSH_CONST(codeIdx));
 
-		// Capture locals (simplified: capture all current locals)
+		// Capture locals: push them as arguments to MAKE_CLOSURE
 		for (i in 0...locals.length) {
 			ops.push(STACK_LOCAL(i));
 		}
 		ops.push(LIST(locals.length)); // captured env as list
-		ops.push(CONS); // cons(code, env) = closure on stack
+		ops.push(MAKE_CLOSURE); // VCode + captured list -> VClosure
 	}
 
-	function compileSubCode(name: String, params: Array<String>, bodyExpr: Expr): Code {
+	function compileSubCodeMulti(name: String, params: Array<String>, bodyExprs: Array<Expr>): Code {
 		var subCompiler = new Compiler();
 		subCompiler.constants = this.constants;
 		subCompiler.constantMap = this.constantMap;
@@ -333,19 +355,28 @@ class Compiler {
 		subCompiler.nextGlobal = this.nextGlobal;
 
 		var ops = [];
-		// Body can be implicit begin
-		switch (bodyExpr) {
-			case EList(exprs):
-				for (i in 0...exprs.length) {
-					subCompiler.compileExpr(exprs[i], ops, params.slice(0), 0);
-					if (i < exprs.length - 1) ops.push(DROP);
-				}
-			default:
-				subCompiler.compileExpr(bodyExpr, ops, params.slice(0), 0);
+		// Start with params as locals
+		var locals = params.slice(0);
+
+		// Process each body expression
+		// (def name val) inside a body creates a local binding
+		for (i in 0...bodyExprs.length) {
+			var e = bodyExprs[i];
+			// Check for local def
+			switch (e) {
+				case EList([EAtom(AIdent("def")), EAtom(AIdent(varName)), val]):
+					subCompiler.compileExpr(val, ops, locals, 0);
+					locals.push(varName);
+					ops.push(STACK_STORE(locals.length - 1));
+					ops.push(PUSH_CONST(addConstant(VNil))); // def returns nil
+				default:
+					subCompiler.compileExpr(e, ops, locals, 0);
+			}
+			if (i < bodyExprs.length - 1) ops.push(DROP);
 		}
 		ops.push(RET);
 
-		return new Code(name, params, params.length, ops, this.constants, 64);
+		return new Code(name, params, locals.length, ops, this.constants, 64);
 	}
 
 	function compileDef(args: Array<Expr>, ops: Array<Op>, locals: Array<String>, depth: Int): Void {

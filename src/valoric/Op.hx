@@ -69,6 +69,7 @@ enum Op {
 	TAIL_CALL(addr: Int, arity: Int);
 	RET;
 	CALL_CLOSURE(arity: Int);
+	MAKE_CLOSURE;                  // VCode + captured list -> VClosure
 
 	// ─── Memory model (load/store, RISC style) ──────────────────
 	MEM_LOAD(offset: Int);

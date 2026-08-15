@@ -9,6 +9,7 @@ enum V {
 	VPair(car: Value, cdr: Value);
 	VList(items: Array<Value>);
 	VSymbol(s: String);
+	VCode(code: Code);                    // Raw code object (for closures)
 	VClosure(code: Code, captured: Array<Value>, name: String);
 	VNative(fn: NativeFn, name: String, arity: Int);
 	VVoid;

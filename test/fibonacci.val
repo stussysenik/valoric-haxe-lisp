@@ -1,12 +1,9 @@
-;; Fibonacci — tail-recursive with accumulator
+;; Simple recursive fibonacci
 (def fib
   (lambda (n)
-    (def fib-iter
-      (lambda (a b count)
-        (if (= count 0)
-            b
-            (fib-iter (+ a b) a (- count 1)))))
-    (fib-iter 1 0 n)))
+    (if (<= n 1)
+        1
+        (+ (fib (- n 1)) (fib (- n 2))))))
 
-(print "Fibonacci(20) =")
-(fib 20)
+(print "Fibonacci(10) =")
+(fib 10)

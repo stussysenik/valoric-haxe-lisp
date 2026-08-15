@@ -48,6 +48,7 @@ class OpEncoder {
 			case TAIL_CALL(a, n): return [0x51, a, n];
 			case RET: return [0x52];
 			case CALL_CLOSURE(n): return [0x53, n];
+		case MAKE_CLOSURE: return [0x54];
 			case MEM_LOAD(o): return [0x60, o];
 			case MEM_STORE(o): return [0x61, o];
 			case STACK_LOCAL(i): return [0x62, i];
